@@ -1,0 +1,3705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>I Am Itchy — Self-Contained Tracker</title>
+  <meta name="description" content="Personal hive and breakout tracker. Local-first, private, and designed for fast mobile logging." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="I Am Itchy" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Ccircle cx='24' cy='26' r='8' fill='%235eead4' opacity='0.95'/%3E%3Ccircle cx='39' cy='23' r='6' fill='%23ffffff' opacity='0.92'/%3E%3Ccircle cx='33' cy='40' r='9' fill='%2399f6e4' opacity='0.92'/%3E%3Ccircle cx='46' cy='38' r='4.5' fill='%23ffffff' opacity='0.8'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f766e'/%3E%3Ccircle cx='68' cy='72' r='22' fill='%235eead4' opacity='0.95'/%3E%3Ccircle cx='112' cy='64' r='16' fill='%23ffffff' opacity='0.92'/%3E%3Ccircle cx='92' cy='114' r='25' fill='%2399f6e4' opacity='0.92'/%3E%3Ccircle cx='130' cy='106' r='12' fill='%23ffffff' opacity='0.82'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-chip: #f1f5f9;
+      --bg-chip-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --accent-soft-text: #115e59;
+      --accent-on: #ffffff;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-text: #991b1b;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --warn-text: #92400e;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --ok-text: #166534;
+      --sev-low: #16a34a;
+      --sev-low-bg: #dcfce7;
+      --sev-mid: #d97706;
+      --sev-mid-bg: #fef3c7;
+      --sev-high: #ea580c;
+      --sev-high-bg: #ffedd5;
+      --sev-max: #dc2626;
+      --sev-max-bg: #fee2e2;
+      --disabled-bg: #e2e8f0;
+      --disabled-text: #475569;
+      --disabled-border: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.09);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --chart-grid: #e2e8f0;
+      --chart-line: #0f766e;
+      --chart-area: rgba(15, 118, 110, 0.14);
+      --chart-bar: #0d9488;
+      --chart-label: #475569;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --bg-elevated: #151f32;
+      --bg-subtle: #1e293b;
+      --bg-chip: #1e293b;
+      --bg-chip-hover: #2c3b52;
+      --border: #263348;
+      --border-strong: #3b4c68;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.18);
+      --accent-soft-text: #5eead4;
+      --accent-on: #042f2e;
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.2);
+      --danger-text: #fca5a5;
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.18);
+      --warn-text: #fde68a;
+      --ok: #4ade80;
+      --ok-soft: rgba(34, 197, 94, 0.18);
+      --ok-text: #86efac;
+      --sev-low: #4ade80;
+      --sev-low-bg: rgba(34, 197, 94, 0.18);
+      --sev-mid: #fbbf24;
+      --sev-mid-bg: rgba(245, 158, 11, 0.18);
+      --sev-high: #fb923c;
+      --sev-high-bg: rgba(249, 115, 22, 0.2);
+      --sev-max: #f87171;
+      --sev-max-bg: rgba(239, 68, 68, 0.22);
+      --disabled-bg: #1e293b;
+      --disabled-text: #94a3b8;
+      --disabled-border: #334155;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+      --nav-bg: rgba(21, 31, 50, 0.94);
+      --chart-grid: #263348;
+      --chart-line: #2dd4bf;
+      --chart-area: rgba(45, 212, 191, 0.16);
+      --chart-bar: #2dd4bf;
+      --chart-label: #94a3b8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      color-scheme: light;
+    }
+
+    html.dark {
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: block;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .streak-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-soft-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-chip-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      animation: panelFade 0.18s ease;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .required-mark {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    /* Quick Repeat Bar */
+    .quick-repeat-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-repeat-meta {
+      min-width: 0;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .quick-repeat-meta strong {
+      color: var(--text);
+    }
+
+    /* Inputs */
+    .input,
+    .textarea,
+    .select {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      min-height: 44px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input:focus,
+    .textarea:focus,
+    .select:focus {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .input-row .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-on);
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-chip-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent-soft-text);
+      border-color: transparent;
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--accent-soft);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border-color: transparent;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn:disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
+      border-color: var(--disabled-border);
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    /* Severity Slider */
+    .severity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .severity-slider {
+      width: 100%;
+      height: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+      border-radius: 999px;
+      background: var(--bg-chip-hover);
+      outline: none;
+      margin: 8px 0 6px;
+    }
+
+    .severity-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg-elevated);
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+    }
+
+    .severity-slider::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg-elevated);
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+    }
+
+    .severity-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Chips */
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-chip);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--bg-chip-hover);
+    }
+
+    .chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-on);
+      font-weight: 600;
+    }
+
+    /* Edit mode area chip wrapper so X badge never overlaps text */
+    .chip-edit-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 4px 6px 4px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .chip-remove-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .chip-remove-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .trigger-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-soft-text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 34px;
+    }
+
+    .trigger-tag-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.1);
+      color: inherit;
+      font-size: 0.92rem;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    html.dark .trigger-tag-remove {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .preset-chip {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Collapsible optional section */
+    .optional-divider {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    /* Banners / Inline alerts */
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+
+    .alert-info {
+      background: var(--accent-soft);
+      color: var(--accent-soft-text);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+    }
+
+    .alert-ok {
+      background: var(--ok-soft);
+      color: var(--ok-text);
+      border: 1px solid rgba(22, 163, 74, 0.25);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Env Snapshot Box */
+    .env-snapshot {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .env-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      color: var(--text-secondary);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-value {
+      font-size: 1.12rem;
+      font-weight: 750;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-label {
+      margin-top: 3px;
+      font-size: 0.68rem;
+      font-weight: 650;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Charts */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .empty-state {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+    }
+
+    /* Time of Day mini bars inside analysis */
+    .tod-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tod-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tod-track {
+      width: 100%;
+      height: 44px;
+      border-radius: 6px;
+      background: var(--bg-chip-hover);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .tod-fill {
+      width: 100%;
+      background: var(--chart-bar);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.25s ease;
+    }
+
+    .tod-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tod-count {
+      font-size: 0.72rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Filter Bar */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Log Entry Card */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .log-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .log-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .log-date {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .log-duration-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Dedicated flex action slot: SEV badge + Edit + Delete NEVER overlap */
+    .log-card-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sev-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .log-action-slot {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .log-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .log-action-btn:hover {
+      background: var(--bg-chip-hover);
+      color: var(--text);
+    }
+
+    .log-action-btn.delete:hover {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border-color: transparent;
+    }
+
+    .delete-confirm-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+
+    .delete-confirm-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+
+    .pill-area {
+      background: var(--bg-chip);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .pill-trigger {
+      background: var(--accent-soft);
+      color: var(--accent-soft-text);
+    }
+
+    .pill-relief {
+      background: var(--ok-soft);
+      color: var(--ok-text);
+    }
+
+    .pill-env {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .log-notes {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Analysis Insights */
+    .insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .insight-item {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .insight-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-soft-text);
+      margin-bottom: 2px;
+    }
+
+    .insight-value {
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .insight-detail {
+      color: var(--text-muted);
+      font-size: 0.81rem;
+      margin-top: 3px;
+    }
+
+    /* Sync Actions */
+    .sync-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* Support the Creator Card */
+    .support-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    html.dark .support-card {
+      background: rgba(120, 53, 15, 0.18);
+      border-color: rgba(217, 119, 6, 0.45);
+    }
+
+    .support-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fef3c7;
+      color: #b45309;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    html.dark .support-icon-wrap {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    .support-title {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #78350f;
+    }
+
+    html.dark .support-title {
+      color: #fcd34d;
+    }
+
+    .support-text {
+      margin: 0 auto 18px;
+      max-width: 400px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #92400e;
+    }
+
+    html.dark .support-text {
+      color: #fde68a;
+    }
+
+    .support-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 6px 14px rgba(217, 119, 6, 0.25);
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .support-btn:hover {
+      background: #b45309;
+    }
+
+    .support-btn:active {
+      transform: scale(0.985);
+    }
+
+    .support-btn:focus-visible {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    html.dark .support-btn {
+      background: #f59e0b;
+      color: #0f172a;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    html.dark .support-btn:hover {
+      background: #fbbf24;
+    }
+
+    .support-inline-link {
+      color: var(--accent-soft-text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* About prose */
+    .about-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .about-list li {
+      margin-bottom: 6px;
+    }
+
+    .about-p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .about-p + .about-p {
+      margin-top: 8px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-nav-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 54px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: var(--bg-chip);
+    }
+
+    .nav-btn.active {
+      color: var(--accent-soft-text);
+      background: var(--accent-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(12px);
+      background: var(--text);
+      color: var(--bg-elevated);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Print Summary Only */
+    .print-report {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .app-shell, .bottom-nav, .toast {
+        display: none !important;
+      }
+      .print-report {
+        display: block !important;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        color: #0f172a;
+      }
+      .print-report h1 {
+        margin: 0 0 4px;
+        font-size: 18pt;
+      }
+      .print-report .print-meta {
+        font-size: 9.5pt;
+        color: #475569;
+        margin-bottom: 14px;
+      }
+      .print-kpis {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 16px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+      }
+      .print-kpis div {
+        font-size: 10pt;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9pt;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .print-table th {
+        background: #f1f5f9;
+        font-weight: 700;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .two-col,
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+      .streak-chip {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0f766e" />
+          <circle cx="24" cy="26" r="8" fill="#5eead4" opacity="0.95" />
+          <circle cx="39" cy="23" r="6" fill="#ffffff" opacity="0.92" />
+          <circle cx="33" cy="40" r="9" fill="#99f6e4" opacity="0.92" />
+          <circle cx="46" cy="38" r="4.5" fill="#ffffff" opacity="0.82" />
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-title">I Am Itchy</h1>
+          <p class="brand-subtitle">Personal hive &amp; breakout tracker</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="headerStreakChip" class="streak-chip hidden" aria-live="polite"></span>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle dark mode">
+          <svg id="themeIconMoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconSun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- LOG ENTRY TAB -->
+      <section id="tab-log" class="tab-panel active" role="tabpanel" aria-labelledby="nav-log">
+        <div id="editingBanner" class="alert-box alert-info hidden">
+          <div>
+            <strong>Editing saved entry</strong>
+            <div style="font-size:0.8rem;">Update the fields below and tap Update Entry.</div>
+          </div>
+          <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        </div>
+
+        <div id="quickRepeatBar" class="quick-repeat-bar hidden">
+          <div class="quick-repeat-meta">
+            Last logged: <strong id="quickRepeatLabel"></strong>
+          </div>
+          <button type="button" id="sameAsLastBtn" class="btn btn-secondary btn-sm">Same as Last</button>
+        </div>
+
+        <form id="logForm" class="card" novalidate style="display:flex; flex-direction:column; gap:18px;">
+          <div>
+            <label for="entryDateTime" class="field-label">Date &amp; Time</label>
+            <input type="datetime-local" id="entryDateTime" class="input" required />
+          </div>
+
+          <div>
+            <div class="severity-header">
+              <label for="severitySlider" class="field-label" style="margin-bottom:0;">Severity (1–10)</label>
+              <span id="severityBadge" class="severity-badge">SEV. 5 · Moderate</span>
+            </div>
+            <input type="range" id="severitySlider" class="severity-slider" min="1" max="10" step="1" value="5" aria-describedby="severityBadge" />
+            <div class="severity-scale-labels" aria-hidden="true">
+              <span>1 Mild</span>
+              <span>5 Moderate</span>
+              <span>10 Severe</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-header" style="margin-bottom:8px;">
+              <label class="field-label" style="margin-bottom:0;">Affected Areas <span class="required-mark">*</span></label>
+              <button type="button" id="editAreasBtn" class="btn btn-ghost">Edit List</button>
+            </div>
+            <div id="areaValidationMsg" class="alert-box alert-error hidden" role="alert" style="margin-bottom:10px;">
+              <span>Please select at least one affected area before saving.</span>
+            </div>
+            <div id="areaChipsContainer" class="chip-grid" role="group" aria-label="Affected areas"></div>
+            <div id="addAreaRow" class="input-row hidden" style="margin-top:10px;">
+              <input type="text" id="newAreaInput" class="input" placeholder="Add custom area (e.g., Ankle)" maxlength="32" aria-label="New affected area name" />
+              <button type="button" id="addAreaBtn" class="btn btn-secondary">Add</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="triggerInput" class="field-label">Possible Triggers <span class="field-hint">(Optional)</span></label>
+            <div class="input-row">
+              <input type="text" id="triggerInput" class="input" placeholder="Type a trigger and press Enter" maxlength="40" />
+              <button type="button" id="addTriggerBtn" class="btn btn-secondary">Add</button>
+            </div>
+            <div id="selectedTriggersContainer" class="chip-grid" style="margin-top:10px;" aria-label="Selected triggers"></div>
+            <div style="margin-top:10px;">
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:6px; font-weight:600;">Quick presets:</div>
+              <div id="triggerPresetsContainer" class="chip-grid"></div>
+            </div>
+          </div>
+
+          <div class="optional-divider" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="two-col">
+              <div>
+                <label for="durationSelect" class="field-label">Duration <span class="field-hint">(Optional)</span></label>
+                <select id="durationSelect" class="select">
+                  <option value="">Not specified</option>
+                  <option value="Under 30 min">Under 30 min</option>
+                  <option value="30–60 min">30–60 min</option>
+                  <option value="1–3 hours">1–3 hours</option>
+                  <option value="3–6 hours">3–6 hours</option>
+                  <option value="6–12 hours">6–12 hours</option>
+                  <option value="12–24 hours">12–24 hours</option>
+                  <option value="24+ hours">24+ hours</option>
+                  <option value="Ongoing">Ongoing</option>
+                </select>
+              </div>
+              <div>
+                <label for="reliefRatingSelect" class="field-label">How Helpful? <span class="field-hint">(Optional)</span></label>
+                <select id="reliefRatingSelect" class="select">
+                  <option value="">Not rated</option>
+                  <option value="Very helpful">Very helpful</option>
+                  <option value="Somewhat helpful">Somewhat helpful</option>
+                  <option value="Slightly helpful">Slightly helpful</option>
+                  <option value="Didn't help">Didn't help</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="reliefInput" class="field-label">What Helped / Relief Note <span class="field-hint">(Optional)</span></label>
+              <input type="text" id="reliefInput" class="input" placeholder="e.g., Cool compress, shower, loose clothes" maxlength="80" />
+              <div id="reliefPresetsContainer" class="chip-grid" style="margin-top:8px;"></div>
+            </div>
+          </div>
+
+          <div class="optional-divider">
+            <div class="card-header" style="margin-bottom:8px;">
+              <span class="field-label" style="margin-bottom:0;">Environment <span class="field-hint">(Optional)</span></span>
+              <button type="button" id="fetchEnvBtn" class="btn btn-secondary btn-sm">Fetch Environment</button>
+            </div>
+            <div id="envStatusMsg" class="alert-box alert-error hidden" role="alert"></div>
+            <div id="envSnapshotBox" class="env-snapshot hidden">
+              <div id="envMetrics" class="env-metrics"></div>
+              <button type="button" id="clearEnvBtn" class="btn btn-ghost btn-sm" aria-label="Remove environment data">Remove</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="notesInput" class="field-label">Notes <span class="field-hint">(Optional)</span></label>
+            <textarea id="notesInput" class="textarea" placeholder="Add any helpful personal context, timing, or observations..."></textarea>
+          </div>
+
+          <button type="submit" id="saveEntryBtn" class="btn btn-primary">Save Log Entry</button>
+        </form>
+      </section>
+
+      <!-- HISTORY TAB -->
+      <section id="tab-history" class="tab-panel" role="tabpanel" aria-labelledby="nav-history">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div id="kpiTotal" class="kpi-value">0</div>
+            <div class="kpi-label">Entries</div>
+          </div>
+          <div class="kpi-card">
+            <div id="kpiAvgSev" class="kpi-value">—</div>
+            <div class="kpi-label">Avg Sev.</div>
+          </div>
+          <div class="kpi-card">
+            <div id="kpiTopArea" class="kpi-value">—</div>
+            <div class="kpi-label">Top Area</div>
+          </div>
+          <div class="kpi-card">
+            <div id="kpiSinceLast" class="kpi-value">—</div>
+            <div class="kpi-label">Since Last</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Severity Over Time</h2>
+            <button type="button" id="printFromHistoryBtn" class="btn btn-ghost btn-sm">Print Summary</button>
+          </div>
+          <div id="severityChartContainer" class="chart-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Affected Areas (Frequency)</h2>
+          </div>
+          <div id="areasChartContainer" class="chart-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Smart Pattern Analysis</h2>
+              <p id="analysisSubtitle" class="card-subtitle">Log 3 entries to unlock analysis.</p>
+            </div>
+            <button type="button" id="runAnalysisBtn" class="btn btn-secondary btn-sm" disabled>Run Analysis</button>
+          </div>
+          <div id="analysisResults"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Saved Logs</h2>
+            <span id="logCountLabel" style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">0 shown</span>
+          </div>
+          <input type="search" id="searchInput" class="input" placeholder="Search areas, triggers, relief, or notes..." aria-label="Search logs" />
+          <div class="filter-grid">
+            <select id="filterArea" class="select" aria-label="Filter by area">
+              <option value="">All areas</option>
+            </select>
+            <select id="filterSeverity" class="select" aria-label="Filter by severity">
+              <option value="">All severities</option>
+              <option value="low">Mild (1–3)</option>
+              <option value="mid">Moderate (4–6)</option>
+              <option value="high">High (7–8)</option>
+              <option value="max">Severe (9–10)</option>
+            </select>
+          </div>
+          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+            <button type="button" id="clearFiltersBtn" class="btn btn-ghost btn-sm hidden">Clear filters</button>
+          </div>
+          <div id="logListContainer" class="log-list" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- SYNC & EXPORT TAB -->
+      <section id="tab-sync" class="tab-panel" role="tabpanel" aria-labelledby="nav-sync">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Share I Am Itchy</h2>
+              <p class="card-subtitle">Copy a quick summary of your recent logs or print a clean appointment-ready page.</p>
+            </div>
+          </div>
+          <div class="sync-actions">
+            <button type="button" id="shareSummaryBtn" class="btn btn-secondary" style="width:100%;">Copy Share Summary</button>
+            <button type="button" id="printFromSyncBtn" class="btn btn-secondary" style="width:100%;">Print / Save PDF Summary</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Export &amp; Backup</h2>
+              <p class="card-subtitle">Download your logs anytime for spreadsheets or safekeeping.</p>
+            </div>
+          </div>
+          <div class="sync-actions">
+            <button type="button" id="exportCsvBtn" class="btn btn-primary">Excel Report (.csv)</button>
+            <button type="button" id="exportJsonBtn" class="btn btn-secondary">App Backup (.json)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Import Logs (.json)</h2>
+              <p class="card-subtitle">Restore a backup from this app or an earlier I Am Itchy export.</p>
+            </div>
+          </div>
+          <input type="file" id="importFileInput" class="file-input-hidden" accept=".json,application/json" />
+          <button type="button" id="triggerImportBtn" class="btn btn-secondary" style="width:100%;">Choose JSON Backup File</button>
+          <div id="importFeedback" class="hidden" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="support-card" aria-labelledby="supportCreatorTitle">
+          <div class="support-icon-wrap" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <h2 id="supportCreatorTitle" class="support-title">Support the Creator</h2>
+          <p class="support-text">If this tool has helped you manage your hives, consider buying me a coffee! Your support keeps this app free and private.</p>
+          <a id="supportPaypalLink" class="support-btn" href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=gizmooo@yahoo.com&amp;currency_code=USD&amp;source=url" target="_blank" rel="noopener noreferrer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 3.72a.771.771 0 0 1 .76-.64h6.72c2.226 0 3.78.523 4.618 1.555.782.963.964 2.256.541 3.844l-.015.055v.484l.378.215c.318.17.57.372.762.61.345.43.524.996.533 1.682.008.705-.13 1.49-.41 2.332-.324.974-.79 1.766-1.384 2.354a5.28 5.28 0 0 1-1.946 1.22c-.763.268-1.643.404-2.616.404h-.622c-.448 0-.882.16-1.22.45a1.88 1.88 0 0 0-.627 1.125l-.047.258-.79 5.012-.036.185a.64.64 0 0 1-.632.54z"></path>
+            </svg>
+            <span>Contribute via PayPal</span>
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Clear Device</h2>
+              <p class="card-subtitle">Remove all saved logs from this browser. Export a backup first if you want to keep them.</p>
+            </div>
+          </div>
+          <button type="button" id="clearDeviceInitBtn" class="btn btn-danger-outline" style="width:100%;">Clear Device Data</button>
+          <div id="clearDeviceConfirm" class="delete-confirm-bar hidden" style="margin-top:10px;">
+            <span>Permanently delete all saved logs?</span>
+            <div class="delete-confirm-actions">
+              <button type="button" id="clearDeviceYesBtn" class="btn btn-danger btn-sm">Yes, Clear</button>
+              <button type="button" id="clearDeviceNoBtn" class="btn btn-secondary btn-sm">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT TAB -->
+      <section id="tab-about" class="tab-panel" role="tabpanel" aria-labelledby="nav-about">
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:8px;">Privacy &amp; Security</h2>
+          <p class="about-p"><strong>Stored only on this device:</strong> Every log entry, custom area, and setting lives in your browser's local storage on this phone or computer. There are no accounts, no cloud database, no backend server, no analytics, and no tracking scripts.</p>
+          <ul class="about-list" style="margin-top:10px;">
+            <li><strong>No data leaves your device</strong> unless you intentionally tap export or print.</li>
+            <li><strong>Browser &amp; device protection:</strong> Your logs are sandboxed to this browser on this device (other websites cannot read them) and protected behind your device's own lock screen, passcode, or Face ID.</li>
+            <li><strong>Optional environment lookup:</strong> Only when you tap <strong>Fetch Environment</strong> are your approximate latitude and longitude sent directly to Open-Meteo to pull weather, US AQI, UV, and dust. Your entries, notes, triggers, and symptoms are never sent.</li>
+            <li><strong>Local backups are in your control:</strong> Because nothing is uploaded anywhere, clearing browser data or losing the device removes local entries unless you save a backup (<code>.json</code> / <code>.csv</code>) from <strong>Sync</strong>.</li>
+            <li><strong>Honest note:</strong> Avoid logging sensitive info on a shared or unlocked device since anyone with access to this browser profile can open the app (data is stored unencrypted in standard browser <code>localStorage</code>).</li>
+          </ul>
+          <p class="about-p" style="margin-top:10px;">This app does not provide medical advice or diagnoses. It simply helps you keep organized personal notes to review on your own or bring to an appointment.</p>
+          <p class="about-p">I Am Itchy is built to stay free and local-first with no account required—if you'd like to chip in, you can optionally <a class="support-inline-link" href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=gizmooo@yahoo.com&amp;currency_code=USD&amp;source=url" target="_blank" rel="noopener noreferrer">contribute via PayPal</a>.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:8px;">Optional Weather &amp; Air Quality (Open-Meteo)</h2>
+          <p class="about-p">Tapping <strong>Fetch Environment</strong> on the Log Entry tab asks your browser for your current coordinates and runs two parallel lookups against the free Open-Meteo APIs (no API key required): local <strong>weather</strong> (temperature, humidity, pressure, wind, UV index, and conditions) and <strong>air quality</strong> (US AQI, UV index, dust, PM2.5, and PM10).</p>
+          <p class="about-p">US pollen counts are intentionally not included because Open-Meteo's pollen forecasts are currently Europe-only. Your notes, areas, triggers, relief notes, and saved logs are never sent anywhere.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:8px;">Smart Pattern Analysis</h2>
+          <p class="about-p">All pattern summaries run locally inside this page with no API key required. Log 3 entries to unlock analysis covering frequent triggers, most-logged areas, average severity by trigger, time-of-day breakdown, common durations, relief notes, and optional weather snapshots.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:8px;">Add to Home Screen (iPhone Safari)</h2>
+          <ol class="about-list">
+            <li>Open this page in Safari on your iPhone.</li>
+            <li>Tap the <strong>Share</strong> button (square with an arrow pointing up).</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Confirm the name <strong>I Am Itchy</strong> and tap <strong>Add</strong>.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <div class="bottom-nav-inner" role="tablist">
+        <button type="button" id="nav-log" class="nav-btn active" role="tab" aria-selected="true" aria-controls="tab-log" data-tab="log">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Log Entry</span>
+        </button>
+        <button type="button" id="nav-history" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-history" data-tab="history">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span>History</span>
+        </button>
+        <button type="button" id="nav-sync" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-sync" data-tab="sync">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Sync</span>
+        </button>
+        <button type="button" id="nav-about" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-about" data-tab="about">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>About</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Dedicated Print Summary Container (only shown when printing) -->
+  <div id="printReport" class="print-report" aria-hidden="true"></div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEYS = {
+        logs: 'i_am_itchy_logs_v1',
+        areas: 'i_am_itchy_areas_v1',
+        theme: 'i_am_itchy_theme_v1'
+      };
+
+      var DEFAULT_AREAS = ['Arm', 'Leg', 'Torso', 'Face', 'Neck', 'Hand', 'Foot', 'Back', 'Scalp'];
+      var PRESET_TRIGGERS = ['Stress', 'Heat', 'Cold', 'Food', 'Pressure', 'Exercise', 'Detergent', 'Fragrance', 'Sweat', 'Unknown'];
+      var PRESET_RELIEF = ['Cool compress', 'Cool shower', 'Loose clothes', 'Fragrance-free lotion', 'Rest', 'Nothing yet'];
+
+      var WMO_LABELS = {
+        0: 'Clear',
+        1: 'Mainly clear',
+        2: 'Partly cloudy',
+        3: 'Overcast',
+        45: 'Fog',
+        48: 'Rime fog',
+        51: 'Light drizzle',
+        53: 'Drizzle',
+        55: 'Heavy drizzle',
+        61: 'Light rain',
+        63: 'Rain',
+        65: 'Heavy rain',
+        71: 'Light snow',
+        73: 'Snow',
+        75: 'Heavy snow',
+        80: 'Rain showers',
+        81: 'Mod. showers',
+        82: 'Heavy showers',
+        95: 'Thunderstorm'
+      };
+
+      var state = {
+        activeTab: 'log',
+        logs: [],
+        areas: DEFAULT_AREAS.slice(),
+        theme: 'light',
+        editingId: null,
+        editAreasMode: false,
+        selectedAreas: [],
+        selectedTriggers: [],
+        currentEnvironment: null,
+        pendingDeleteId: null,
+        pendingImport: null,
+        analysisExpanded: false,
+        filters: {
+          search: '',
+          area: '',
+          severity: ''
+        }
+      };
+
+      var toastTimer = null;
+
+      /* Safe storage helpers */
+      function storageGet(key, fallback) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          return raw === null ? fallback : JSON.parse(raw);
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function storageSet(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function storageGetString(key, fallback) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          return raw === null ? fallback : raw;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function storageSetString(key, value) {
+        try {
+          window.localStorage.setItem(key, String(value));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      /* Formatting & Utility Helpers */
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function getLocalDateTimeValue(dateObj) {
+        var d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+          'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function formatDisplayDate(isoStr) {
+        var d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr || 'Unknown date';
+        return d.toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      }
+
+      function formatShortDate(isoStr) {
+        var d = new Date(isoStr);
+        if (isNaN(d.getTime())) return '';
+        return (d.getMonth() + 1) + '/' + d.getDate();
+      }
+
+      function getDaysSinceLast(logs) {
+        if (!Array.isArray(logs) || logs.length === 0) return null;
+        var sorted = sortLogsDesc(logs);
+        var last = new Date(sorted[0].timestamp);
+        if (isNaN(last.getTime())) return null;
+        var now = new Date();
+        var startLast = new Date(last.getFullYear(), last.getMonth(), last.getDate());
+        var startNow = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diffDays = Math.floor((startNow.getTime() - startLast.getTime()) / 86400000);
+        return diffDays < 0 ? 0 : diffDays;
+      }
+
+      function formatDaysSince(days) {
+        if (days === null) return '—';
+        if (days === 0) return 'Today';
+        if (days === 1) return '1d ago';
+        return days + 'd ago';
+      }
+
+      function generateId() {
+        return 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getSeverityMeta(sev) {
+        var n = Number(sev) || 1;
+        if (n <= 3) return { level: 'low', label: 'Mild', color: 'var(--sev-low)', bg: 'var(--sev-low-bg)', hex: '#16a34a' };
+        if (n <= 6) return { level: 'mid', label: 'Moderate', color: 'var(--sev-mid)', bg: 'var(--sev-mid-bg)', hex: '#d97706' };
+        if (n <= 8) return { level: 'high', label: 'High', color: 'var(--sev-high)', bg: 'var(--sev-high-bg)', hex: '#ea580c' };
+        return { level: 'max', label: 'Severe', color: 'var(--sev-max)', bg: 'var(--sev-max-bg)', hex: '#dc2626' };
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2400);
+      }
+
+      function sortLogsDesc(logs) {
+        return logs.slice().sort(function (a, b) {
+          return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+        });
+      }
+
+      /* Theme Management */
+      function applyTheme(theme) {
+        var isDark = theme === 'dark';
+        state.theme = isDark ? 'dark' : 'light';
+        document.documentElement.classList.toggle('dark', isDark);
+        var btn = document.getElementById('themeToggle');
+        var moon = document.getElementById('themeIconMoon');
+        var sun = document.getElementById('themeIconSun');
+        if (btn) {
+          btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+        if (moon && sun) {
+          moon.classList.toggle('hidden', isDark);
+          sun.classList.toggle('hidden', !isDark);
+        }
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', isDark ? '#0b1120' : '#0f766e');
+        }
+        updateSeverityBadge();
+      }
+
+      function toggleTheme() {
+        var next = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        storageSetString(STORAGE_KEYS.theme, next);
+      }
+
+      /* Tab Switching */
+      function switchTab(tabName) {
+        var validTabs = ['log', 'history', 'sync', 'about'];
+        if (validTabs.indexOf(tabName) === -1) return;
+        state.activeTab = tabName;
+
+        for (var i = 0; i < validTabs.length; i++) {
+          var t = validTabs[i];
+          var panel = document.getElementById('tab-' + t);
+          var btn = document.getElementById('nav-' + t);
+          var isActive = t === tabName;
+          if (panel) panel.classList.toggle('active', isActive);
+          if (btn) {
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          }
+        }
+
+        if (tabName === 'history') {
+          renderHistoryTab();
+        }
+      }
+
+      /* Header Streak Badge & Quick Repeat */
+      function renderHeaderStreakAndRepeat() {
+        var streakChip = document.getElementById('headerStreakChip');
+        var repeatBar = document.getElementById('quickRepeatBar');
+        var repeatLabel = document.getElementById('quickRepeatLabel');
+
+        var days = getDaysSinceLast(state.logs);
+        if (streakChip) {
+          if (days === null) {
+            streakChip.classList.add('hidden');
+          } else {
+            streakChip.classList.remove('hidden');
+            streakChip.textContent = days === 0 ? 'Logged today' : (days === 1 ? '1 day clear' : days + ' days clear');
+          }
+        }
+
+        if (repeatBar && repeatLabel) {
+          if (state.logs.length === 0 || state.editingId) {
+            repeatBar.classList.add('hidden');
+          } else {
+            var latest = state.logs[0];
+            var areaText = (latest.areas || []).slice(0, 2).join(', ');
+            if ((latest.areas || []).length > 2) areaText += ' +' + (latest.areas.length - 2);
+            repeatLabel.textContent = 'SEV. ' + latest.severity + (areaText ? ' · ' + areaText : '');
+            repeatBar.classList.remove('hidden');
+          }
+        }
+      }
+
+      function applySameAsLast() {
+        if (state.logs.length === 0) return;
+        var last = state.logs[0];
+        state.selectedAreas = Array.isArray(last.areas) ? last.areas.slice() : [];
+        state.selectedAreas.forEach(function (a) {
+          if (state.areas.indexOf(a) === -1) state.areas.push(a);
+        });
+        state.selectedTriggers = Array.isArray(last.triggers) ? last.triggers.slice() : [];
+
+        var slider = document.getElementById('severitySlider');
+        if (slider) slider.value = String(last.severity || 5);
+        updateSeverityBadge();
+
+        var durSel = document.getElementById('durationSelect');
+        if (durSel) durSel.value = last.duration || '';
+
+        var relIn = document.getElementById('reliefInput');
+        if (relIn) relIn.value = last.relief || '';
+
+        var relRate = document.getElementById('reliefRatingSelect');
+        if (relRate) relRate.value = last.reliefRating || '';
+
+        var dtInput = document.getElementById('entryDateTime');
+        if (dtInput) dtInput.value = getLocalDateTimeValue(new Date());
+
+        hideAreaValidation();
+        renderAreaChips();
+        renderTriggers();
+        showToast('Copied details from last entry');
+      }
+
+      /* Log Entry Rendering & Actions */
+      function updateSeverityBadge() {
+        var slider = document.getElementById('severitySlider');
+        var badge = document.getElementById('severityBadge');
+        if (!slider || !badge) return;
+        var val = Number(slider.value) || 5;
+        var meta = getSeverityMeta(val);
+        badge.textContent = 'SEV. ' + val + ' · ' + meta.label;
+        badge.style.color = meta.color;
+        badge.style.backgroundColor = meta.bg;
+
+        var pct = ((val - 1) / 9) * 100;
+        var trackBg = state.theme === 'dark' ? '#2c3b52' : '#e2e8f0';
+        slider.style.background = 'linear-gradient(to right, ' + meta.hex + ' 0%, ' + meta.hex + ' ' + pct + '%, ' + trackBg + ' ' + pct + '%, ' + trackBg + ' 100%)';
+      }
+
+      function renderAreaChips() {
+        var container = document.getElementById('areaChipsContainer');
+        var addRow = document.getElementById('addAreaRow');
+        var editBtn = document.getElementById('editAreasBtn');
+        if (!container) return;
+
+        if (editBtn) editBtn.textContent = state.editAreasMode ? 'Done' : 'Edit List';
+        if (addRow) addRow.classList.toggle('hidden', !state.editAreasMode);
+
+        container.innerHTML = '';
+        if (state.areas.length === 0) {
+          var empty = document.createElement('span');
+          empty.style.fontSize = '0.85rem';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = 'No areas in list. Add one below.';
+          container.appendChild(empty);
+          return;
+        }
+
+        state.areas.forEach(function (area) {
+          if (state.editAreasMode) {
+            var wrap = document.createElement('span');
+            wrap.className = 'chip-edit-item';
+            var label = document.createElement('span');
+            label.textContent = area;
+            var rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'chip-remove-btn';
+            rm.setAttribute('aria-label', 'Remove ' + area);
+            rm.textContent = '×';
+            rm.addEventListener('click', function () {
+              removeCustomArea(area);
+            });
+            wrap.appendChild(label);
+            wrap.appendChild(rm);
+            container.appendChild(wrap);
+          } else {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            var isSelected = state.selectedAreas.indexOf(area) !== -1;
+            chip.className = 'chip' + (isSelected ? ' selected' : '');
+            chip.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            chip.textContent = (isSelected ? '✓ ' : '') + area;
+            chip.addEventListener('click', function () {
+              toggleAreaSelection(area);
+            });
+            container.appendChild(chip);
+          }
+        });
+      }
+
+      function toggleAreaSelection(area) {
+        var idx = state.selectedAreas.indexOf(area);
+        if (idx === -1) {
+          state.selectedAreas.push(area);
+        } else {
+          state.selectedAreas.splice(idx, 1);
+        }
+        hideAreaValidation();
+        renderAreaChips();
+      }
+
+      function addCustomArea() {
+        var input = document.getElementById('newAreaInput');
+        if (!input) return;
+        var val = input.value.trim();
+        if (!val) return;
+        var exists = state.areas.some(function (a) {
+          return a.toLowerCase() === val.toLowerCase();
+        });
+        if (!exists) {
+          state.areas.push(val);
+          storageSet(STORAGE_KEYS.areas, state.areas);
+          renderFilterOptions();
+        }
+        input.value = '';
+        renderAreaChips();
+        input.focus();
+      }
+
+      function removeCustomArea(area) {
+        state.areas = state.areas.filter(function (a) { return a !== area; });
+        state.selectedAreas = state.selectedAreas.filter(function (a) { return a !== area; });
+        storageSet(STORAGE_KEYS.areas, state.areas);
+        renderAreaChips();
+        renderFilterOptions();
+      }
+
+      function showAreaValidation() {
+        var msg = document.getElementById('areaValidationMsg');
+        if (msg) msg.classList.remove('hidden');
+      }
+
+      function hideAreaValidation() {
+        var msg = document.getElementById('areaValidationMsg');
+        if (msg) msg.classList.add('hidden');
+      }
+
+      function renderTriggers() {
+        var selectedContainer = document.getElementById('selectedTriggersContainer');
+        var presetsContainer = document.getElementById('triggerPresetsContainer');
+        if (selectedContainer) {
+          selectedContainer.innerHTML = '';
+          state.selectedTriggers.forEach(function (trig) {
+            var tag = document.createElement('span');
+            tag.className = 'trigger-tag';
+            var txt = document.createElement('span');
+            txt.textContent = trig;
+            var rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'trigger-tag-remove';
+            rm.setAttribute('aria-label', 'Remove trigger ' + trig);
+            rm.textContent = '×';
+            rm.addEventListener('click', function () {
+              removeTrigger(trig);
+            });
+            tag.appendChild(txt);
+            tag.appendChild(rm);
+            selectedContainer.appendChild(tag);
+          });
+        }
+
+        if (presetsContainer) {
+          presetsContainer.innerHTML = '';
+          PRESET_TRIGGERS.forEach(function (preset) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var active = state.selectedTriggers.some(function (t) {
+              return t.toLowerCase() === preset.toLowerCase();
+            });
+            btn.className = 'chip preset-chip' + (active ? ' selected' : '');
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btn.textContent = (active ? '✓ ' : '+ ') + preset;
+            btn.addEventListener('click', function () {
+              if (active) {
+                removeTrigger(preset);
+              } else {
+                addTrigger(preset);
+              }
+            });
+            presetsContainer.appendChild(btn);
+          });
+        }
+      }
+
+      function renderReliefPresets() {
+        var container = document.getElementById('reliefPresetsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        PRESET_RELIEF.forEach(function (item) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip preset-chip';
+          btn.textContent = '+ ' + item;
+          btn.addEventListener('click', function () {
+            var input = document.getElementById('reliefInput');
+            if (!input) return;
+            var cur = input.value.trim();
+            if (!cur) {
+              input.value = item;
+            } else if (cur.toLowerCase().indexOf(item.toLowerCase()) === -1) {
+              input.value = cur + ', ' + item;
+            }
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function addTrigger(raw) {
+        var val = String(raw || '').trim();
+        if (!val) return false;
+        var exists = state.selectedTriggers.some(function (t) {
+          return t.toLowerCase() === val.toLowerCase();
+        });
+        if (!exists) {
+          state.selectedTriggers.push(val);
+        }
+        renderTriggers();
+        return true;
+      }
+
+      function removeTrigger(trig) {
+        state.selectedTriggers = state.selectedTriggers.filter(function (t) {
+          return t.toLowerCase() !== String(trig).toLowerCase();
+        });
+        renderTriggers();
+      }
+
+      function toNumOrNull(val) {
+        if (val === null || val === undefined || val === '') return null;
+        var n = Number(val);
+        return isFinite(n) ? n : null;
+      }
+
+      function parseOpenMeteoWeather(data) {
+        var cur = data && data.current ? data.current : null;
+        if (!cur) throw new Error('Incomplete weather data received.');
+        var tempF = toNumOrNull(cur.temperature_2m);
+        var tempC = tempF != null ? Number((((tempF - 32) * 5) / 9).toFixed(1)) : null;
+        return {
+          tempF: tempF != null ? Number(tempF.toFixed(1)) : null,
+          tempC: tempC,
+          humidity: toNumOrNull(cur.relative_humidity_2m),
+          pressureHpa: toNumOrNull(cur.surface_pressure),
+          windKmh: toNumOrNull(cur.wind_speed_10m),
+          uvIndex: toNumOrNull(cur.uv_index),
+          condition: WMO_LABELS[cur.weather_code] || 'Recorded'
+        };
+      }
+
+      function parseOpenMeteoAirQuality(data) {
+        var cur = data && data.current ? data.current : null;
+        if (!cur) throw new Error('Incomplete air quality data received.');
+        return {
+          usAqi: toNumOrNull(cur.us_aqi),
+          uvIndex: toNumOrNull(cur.uv_index),
+          dust: toNumOrNull(cur.dust),
+          pm25: toNumOrNull(cur.pm2_5),
+          pm10: toNumOrNull(cur.pm10)
+        };
+      }
+
+      function mergeEnvironmentResults(weatherResult, aqResult) {
+        var weatherOk = weatherResult && weatherResult.status === 'fulfilled';
+        var aqOk = aqResult && aqResult.status === 'fulfilled';
+        if (!weatherOk && !aqOk) {
+          return { environment: null, notice: 'Could not reach Open-Meteo weather or air quality services. Check your connection and try again.', severity: 'error' };
+        }
+        var w = weatherOk ? weatherResult.value : {};
+        var a = aqOk ? aqResult.value : {};
+        var env = {
+          tempF: w.tempF != null ? w.tempF : null,
+          tempC: w.tempC != null ? w.tempC : null,
+          humidity: w.humidity != null ? w.humidity : null,
+          pressureHpa: w.pressureHpa != null ? w.pressureHpa : null,
+          windKmh: w.windKmh != null ? w.windKmh : null,
+          uvIndex: a.uvIndex != null ? a.uvIndex : (w.uvIndex != null ? w.uvIndex : null),
+          condition: w.condition || '',
+          usAqi: a.usAqi != null ? a.usAqi : null,
+          dust: a.dust != null ? a.dust : null,
+          pm25: a.pm25 != null ? a.pm25 : null,
+          pm10: a.pm10 != null ? a.pm10 : null,
+          fetchedAt: new Date().toISOString()
+        };
+        var notice = '';
+        if (weatherOk && !aqOk) notice = 'Weather attached, but air quality data was unavailable right now.';
+        else if (!weatherOk && aqOk) notice = 'Air quality attached, but weather data was unavailable right now.';
+        return { environment: env, notice: notice, severity: notice ? 'info' : 'ok' };
+      }
+
+      function formatEnvSummaryText(env) {
+        if (!env) return '';
+        var bits = [];
+        if (env.tempF != null) bits.push(Math.round(env.tempF) + '°F');
+        if (env.humidity != null) bits.push(Math.round(env.humidity) + '% RH');
+        if (env.condition) bits.push(env.condition);
+        if (env.usAqi != null) bits.push('AQI ' + Math.round(env.usAqi));
+        if (env.uvIndex != null) bits.push('UV ' + env.uvIndex);
+        if (env.dust != null) bits.push('Dust ' + env.dust + ' µg/m³');
+        if (env.pm25 != null) bits.push('PM2.5 ' + env.pm25);
+        if (env.pm10 != null) bits.push('PM10 ' + env.pm10);
+        return bits.join(' · ');
+      }
+
+      function renderEnvironmentSnapshot() {
+        var box = document.getElementById('envSnapshotBox');
+        var metrics = document.getElementById('envMetrics');
+        if (!box || !metrics) return;
+        if (!state.currentEnvironment) {
+          box.classList.add('hidden');
+          metrics.innerHTML = '';
+          return;
+        }
+        var env = state.currentEnvironment;
+        var parts = [];
+        if (env.tempF != null) parts.push('<span><strong>' + Math.round(env.tempF) + '°F</strong>' + (env.tempC != null ? ' (' + Math.round(env.tempC) + '°C)' : '') + '</span>');
+        if (env.humidity != null) parts.push('<span>Humidity: <strong>' + Math.round(env.humidity) + '%</strong></span>');
+        if (env.pressureHpa != null) parts.push('<span>Pressure: <strong>' + Math.round(env.pressureHpa) + ' hPa</strong></span>');
+        if (env.condition) parts.push('<span>' + escapeHtml(env.condition) + '</span>');
+        if (env.usAqi != null) parts.push('<span>US AQI: <strong>' + Math.round(env.usAqi) + '</strong></span>');
+        if (env.uvIndex != null) parts.push('<span>UV: <strong>' + env.uvIndex + '</strong></span>');
+        if (env.dust != null) parts.push('<span>Dust: <strong>' + env.dust + ' µg/m³</strong></span>');
+        if (env.pm25 != null) parts.push('<span>PM2.5: <strong>' + env.pm25 + ' µg/m³</strong></span>');
+        if (env.pm10 != null) parts.push('<span>PM10: <strong>' + env.pm10 + ' µg/m³</strong></span>');
+        metrics.innerHTML = parts.join('');
+        box.classList.remove('hidden');
+      }
+
+      function showEnvError(msg, level) {
+        var el = document.getElementById('envStatusMsg');
+        if (!el) return;
+        el.classList.remove('alert-error', 'alert-info', 'alert-ok');
+        el.classList.add(level === 'info' ? 'alert-info' : (level === 'ok' ? 'alert-ok' : 'alert-error'));
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      function hideEnvError() {
+        var el = document.getElementById('envStatusMsg');
+        if (!el) return;
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+
+      function fetchEnvironment() {
+        hideEnvError();
+        var btn = document.getElementById('fetchEnvBtn');
+        if (!navigator.geolocation) {
+          showEnvError('Location access is not supported in this browser.', 'error');
+          return;
+        }
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Locating…';
+        }
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            var lat = pos.coords.latitude;
+            var lon = pos.coords.longitude;
+            var weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat) +
+              '&longitude=' + encodeURIComponent(lon) +
+              '&current=temperature_2m,relative_humidity_2m,weather_code,surface_pressure,wind_speed_10m,uv_index' +
+              '&temperature_unit=fahrenheit&timezone=auto';
+            var aqUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + encodeURIComponent(lat) +
+              '&longitude=' + encodeURIComponent(lon) +
+              '&current=us_aqi,uv_index,dust,pm2_5,pm10&timezone=auto';
+
+            var weatherPromise = fetch(weatherUrl).then(function (res) {
+              if (!res.ok) throw new Error('Weather service returned ' + res.status);
+              return res.json();
+            }).then(parseOpenMeteoWeather);
+
+            var aqPromise = fetch(aqUrl).then(function (res) {
+              if (!res.ok) throw new Error('Air quality service returned ' + res.status);
+              return res.json();
+            }).then(parseOpenMeteoAirQuality);
+
+            Promise.allSettled([weatherPromise, aqPromise])
+              .then(function (results) {
+                var merged = mergeEnvironmentResults(results[0], results[1]);
+                if (merged.environment) {
+                  state.currentEnvironment = merged.environment;
+                  renderEnvironmentSnapshot();
+                  if (merged.notice) {
+                    showEnvError(merged.notice, 'info');
+                    showToast('Partial environment attached');
+                  } else {
+                    showToast('Weather & air quality attached');
+                  }
+                } else {
+                  showEnvError(merged.notice, 'error');
+                }
+              })
+              .finally(function () {
+                if (btn) {
+                  btn.disabled = false;
+                  btn.textContent = 'Fetch Environment';
+                }
+              });
+          },
+          function (err) {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = 'Fetch Environment';
+            }
+            if (err && err.code === 1) {
+              showEnvError('Location permission denied. You can still save your entry without environment data.', 'error');
+            } else {
+              showEnvError('Unable to determine your location right now. Try again or skip environment data.', 'error');
+            }
+          },
+          { timeout: 10000, maximumAge: 300000 }
+        );
+      }
+
+      function resetLogForm() {
+        state.editingId = null;
+        state.selectedAreas = [];
+        state.selectedTriggers = [];
+        state.currentEnvironment = null;
+        state.editAreasMode = false;
+
+        var dtInput = document.getElementById('entryDateTime');
+        if (dtInput) dtInput.value = getLocalDateTimeValue(new Date());
+
+        var slider = document.getElementById('severitySlider');
+        if (slider) slider.value = '5';
+        updateSeverityBadge();
+
+        var trigInput = document.getElementById('triggerInput');
+        if (trigInput) trigInput.value = '';
+
+        var durSel = document.getElementById('durationSelect');
+        if (durSel) durSel.value = '';
+
+        var relIn = document.getElementById('reliefInput');
+        if (relIn) relIn.value = '';
+
+        var relRate = document.getElementById('reliefRatingSelect');
+        if (relRate) relRate.value = '';
+
+        var notes = document.getElementById('notesInput');
+        if (notes) notes.value = '';
+
+        var banner = document.getElementById('editingBanner');
+        if (banner) banner.classList.add('hidden');
+
+        var saveBtn = document.getElementById('saveEntryBtn');
+        if (saveBtn) saveBtn.textContent = 'Save Log Entry';
+
+        hideAreaValidation();
+        hideEnvError();
+        renderAreaChips();
+        renderTriggers();
+        renderEnvironmentSnapshot();
+        renderHeaderStreakAndRepeat();
+      }
+
+      function handleLogFormSubmit(e) {
+        if (e && e.preventDefault) e.preventDefault();
+
+        if (state.selectedAreas.length === 0) {
+          showAreaValidation();
+          var areaEl = document.getElementById('areaChipsContainer');
+          if (areaEl && areaEl.scrollIntoView) {
+            areaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return false;
+        }
+
+        hideAreaValidation();
+        var dtInput = document.getElementById('entryDateTime');
+        var slider = document.getElementById('severitySlider');
+        var durSel = document.getElementById('durationSelect');
+        var relIn = document.getElementById('reliefInput');
+        var relRate = document.getElementById('reliefRatingSelect');
+        var notes = document.getElementById('notesInput');
+
+        var timestamp = dtInput && dtInput.value ? dtInput.value : getLocalDateTimeValue(new Date());
+        var severity = slider ? Math.min(10, Math.max(1, Number(slider.value) || 5)) : 5;
+
+        var entryObj = {
+          id: state.editingId || generateId(),
+          timestamp: timestamp,
+          severity: severity,
+          areas: state.selectedAreas.slice(),
+          triggers: state.selectedTriggers.slice(),
+          duration: durSel ? durSel.value : '',
+          relief: relIn ? relIn.value.trim() : '',
+          reliefRating: relRate ? relRate.value : '',
+          notes: notes ? notes.value.trim() : '',
+          environment: state.currentEnvironment ? Object.assign({}, state.currentEnvironment) : null
+        };
+
+        if (state.editingId) {
+          var foundIdx = -1;
+          for (var i = 0; i < state.logs.length; i++) {
+            if (state.logs[i].id === state.editingId) {
+              foundIdx = i;
+              break;
+            }
+          }
+          if (foundIdx !== -1) {
+            state.logs[foundIdx] = entryObj;
+          } else {
+            state.logs.push(entryObj);
+          }
+          state.logs = sortLogsDesc(state.logs);
+          storageSet(STORAGE_KEYS.logs, state.logs);
+          resetLogForm();
+          showToast('Entry updated');
+          switchTab('history');
+        } else {
+          state.logs.push(entryObj);
+          state.logs = sortLogsDesc(state.logs);
+          storageSet(STORAGE_KEYS.logs, state.logs);
+          resetLogForm();
+          showToast('Entry saved');
+        }
+        return true;
+      }
+
+      function startEditEntry(id) {
+        var entry = null;
+        for (var i = 0; i < state.logs.length; i++) {
+          if (state.logs[i].id === id) {
+            entry = state.logs[i];
+            break;
+          }
+        }
+        if (!entry) return;
+
+        state.editingId = entry.id;
+        state.selectedAreas = Array.isArray(entry.areas) ? entry.areas.slice() : [];
+        state.selectedAreas.forEach(function (a) {
+          if (state.areas.indexOf(a) === -1) state.areas.push(a);
+        });
+        state.selectedTriggers = Array.isArray(entry.triggers) ? entry.triggers.slice() : [];
+        state.currentEnvironment = entry.environment ? Object.assign({}, entry.environment) : null;
+        state.editAreasMode = false;
+
+        var dtInput = document.getElementById('entryDateTime');
+        if (dtInput) {
+          var parsed = new Date(entry.timestamp);
+          dtInput.value = isNaN(parsed.getTime()) ? getLocalDateTimeValue(new Date()) : getLocalDateTimeValue(parsed);
+        }
+        var slider = document.getElementById('severitySlider');
+        if (slider) slider.value = String(entry.severity || 5);
+        updateSeverityBadge();
+
+        var durSel = document.getElementById('durationSelect');
+        if (durSel) durSel.value = entry.duration || '';
+
+        var relIn = document.getElementById('reliefInput');
+        if (relIn) relIn.value = entry.relief || '';
+
+        var relRate = document.getElementById('reliefRatingSelect');
+        if (relRate) relRate.value = entry.reliefRating || '';
+
+        var notes = document.getElementById('notesInput');
+        if (notes) notes.value = entry.notes || '';
+
+        var banner = document.getElementById('editingBanner');
+        if (banner) banner.classList.remove('hidden');
+
+        var saveBtn = document.getElementById('saveEntryBtn');
+        if (saveBtn) saveBtn.textContent = 'Update Entry';
+
+        hideAreaValidation();
+        hideEnvError();
+        renderAreaChips();
+        renderTriggers();
+        renderEnvironmentSnapshot();
+        renderHeaderStreakAndRepeat();
+        switchTab('log');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function deleteEntry(id) {
+        state.logs = state.logs.filter(function (item) { return item.id !== id; });
+        state.pendingDeleteId = null;
+        storageSet(STORAGE_KEYS.logs, state.logs);
+        showToast('Entry deleted');
+        renderHeaderStreakAndRepeat();
+        renderHistoryTab();
+      }
+
+      /* Charts */
+      function renderSeverityChart() {
+        var container = document.getElementById('severityChartContainer');
+        if (!container) return;
+
+        if (state.logs.length === 0) {
+          container.innerHTML = '<div class="empty-state">Log your first entry to see severity over time.</div>';
+          return;
+        }
+
+        var sorted = state.logs.slice().sort(function (a, b) {
+          return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
+        });
+
+        var w = 480;
+        var h = 210;
+        var padL = 34;
+        var padR = 16;
+        var padT = 16;
+        var padB = 34;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+
+        var yTicks = [0, 2, 4, 6, 8, 10];
+        var gridLines = yTicks.map(function (val) {
+          var y = padT + plotH - (val / 10) * plotH;
+          return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--chart-grid)" stroke-width="1" />' +
+            '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="var(--chart-label)" font-size="11">' + val + '</text>';
+        }).join('');
+
+        var pts = sorted.map(function (log, idx) {
+          var x = sorted.length === 1 ? padL + plotW / 2 : padL + (idx / (sorted.length - 1)) * plotW;
+          var sev = Math.min(10, Math.max(0, Number(log.severity) || 0));
+          var y = padT + plotH - (sev / 10) * plotH;
+          return { x: x, y: y, log: log };
+        });
+
+        var linePath = pts.map(function (p, i) {
+          return (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+        }).join(' ');
+
+        var areaPath = pts.length > 1
+          ? linePath + ' L' + pts[pts.length - 1].x.toFixed(1) + ' ' + (padT + plotH) + ' L' + pts[0].x.toFixed(1) + ' ' + (padT + plotH) + ' Z'
+          : '';
+
+        var circles = pts.map(function (p) {
+          var titleText = formatDisplayDate(p.log.timestamp) + ' — SEV. ' + p.log.severity;
+          return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.5" fill="var(--chart-line)" stroke="var(--bg-elevated)" stroke-width="2">' +
+            '<title>' + escapeHtml(titleText) + '</title></circle>';
+        }).join('');
+
+        var xLabels = '';
+        if (pts.length === 1) {
+          xLabels = '<text x="' + pts[0].x.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" fill="var(--chart-label)" font-size="11">' + escapeHtml(formatShortDate(pts[0].log.timestamp)) + '</text>';
+        } else {
+          var step = Math.max(1, Math.ceil(pts.length / 5));
+          for (var i = 0; i < pts.length; i += step) {
+            xLabels += '<text x="' + pts[i].x.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" fill="var(--chart-label)" font-size="11">' + escapeHtml(formatShortDate(pts[i].log.timestamp)) + '</text>';
+          }
+          if ((pts.length - 1) % step !== 0) {
+            var last = pts[pts.length - 1];
+            xLabels += '<text x="' + last.x.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="end" fill="var(--chart-label)" font-size="11">' + escapeHtml(formatShortDate(last.log.timestamp)) + '</text>';
+          }
+        }
+
+        container.innerHTML =
+          '<svg class="chart-svg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Severity over time line chart">' +
+          gridLines +
+          (areaPath ? '<path d="' + areaPath + '" fill="var(--chart-area)" />' : '') +
+          (pts.length > 1 ? '<path d="' + linePath + '" fill="none" stroke="var(--chart-line)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />' : '') +
+          circles +
+          xLabels +
+          '</svg>';
+      }
+
+      function renderAreasChart() {
+        var container = document.getElementById('areasChartContainer');
+        if (!container) return;
+
+        var counts = {};
+        state.logs.forEach(function (log) {
+          (log.areas || []).forEach(function (a) {
+            counts[a] = (counts[a] || 0) + 1;
+          });
+        });
+
+        var entries = Object.keys(counts).map(function (name) {
+          return { name: name, count: counts[name] };
+        }).sort(function (a, b) {
+          return b.count - a.count || a.name.localeCompare(b.name);
+        }).slice(0, 8);
+
+        if (entries.length === 0) {
+          container.innerHTML = '<div class="empty-state">Log an entry to see affected area frequencies.</div>';
+          return;
+        }
+
+        var maxCount = entries[0].count;
+        var axisMax = Math.max(2, maxCount);
+        var tickStep = axisMax <= 5 ? 1 : Math.ceil(axisMax / 4);
+        var xTicks = [];
+        for (var tv = 0; tv <= axisMax; tv += tickStep) {
+          xTicks.push(tv);
+        }
+        if (xTicks[xTicks.length - 1] < axisMax) {
+          xTicks.push(axisMax);
+        }
+
+        var rowH = 30;
+        var padL = 88;
+        var padR = 26;
+        var padT = 10;
+        var padB = 30;
+        var w = 480;
+        var plotW = w - padL - padR;
+        var plotH = entries.length * rowH;
+        var h = padT + plotH + padB;
+
+        var gridSvg = xTicks.map(function (val) {
+          var x = padL + (val / axisMax) * plotW;
+          return '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--chart-grid)" stroke-width="1" />' +
+            '<text x="' + x.toFixed(1) + '" y="' + (padT + plotH + 18) + '" text-anchor="middle" fill="var(--chart-label)" font-size="11">' + val + '</text>';
+        }).join('');
+
+        var barsSvg = entries.map(function (item, idx) {
+          var y = padT + idx * rowH + 6;
+          var barH = 18;
+          var barW = (item.count / axisMax) * plotW;
+          var label = item.name.length > 12 ? item.name.slice(0, 11) + '…' : item.name;
+          return '<text x="' + (padL - 8) + '" y="' + (y + 13) + '" text-anchor="end" fill="var(--text-secondary)" font-size="12" font-weight="600">' + escapeHtml(label) + '</text>' +
+            '<rect x="' + padL + '" y="' + y + '" width="' + Math.max(4, barW).toFixed(1) + '" height="' + barH + '" rx="5" fill="var(--chart-bar)">' +
+            '<title>' + escapeHtml(item.name) + ': ' + item.count + '</title></rect>' +
+            '<text x="' + (padL + Math.max(4, barW) + 6).toFixed(1) + '" y="' + (y + 13) + '" fill="var(--text-muted)" font-size="11" font-weight="700">' + item.count + '</text>';
+        }).join('');
+
+        container.innerHTML =
+          '<svg class="chart-svg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Affected areas frequency bar chart with numeric X-axis labels">' +
+          gridSvg +
+          barsSvg +
+          '</svg>';
+      }
+
+      /* Smart Pattern Analysis (local engine) */
+      function computePatternAnalysis(logs) {
+        if (!Array.isArray(logs) || logs.length < 3) {
+          return {
+            unlocked: false,
+            count: Array.isArray(logs) ? logs.length : 0,
+            message: 'Log 3 entries to unlock analysis.',
+            insights: [],
+            timeBuckets: { Morning: 0, Afternoon: 0, Evening: 0, Night: 0 }
+          };
+        }
+
+        var areaCounts = {};
+        var triggerCounts = {};
+        var triggerSevSums = {};
+        var durationCounts = {};
+        var helpfulCounts = {};
+        var bucketCounts = { Morning: 0, Afternoon: 0, Evening: 0, Night: 0 };
+        var envEntries = [];
+
+        logs.forEach(function (log) {
+          var sev = Number(log.severity) || 0;
+          (log.areas || []).forEach(function (a) {
+            areaCounts[a] = (areaCounts[a] || 0) + 1;
+          });
+          (log.triggers || []).forEach(function (t) {
+            triggerCounts[t] = (triggerCounts[t] || 0) + 1;
+            triggerSevSums[t] = (triggerSevSums[t] || 0) + sev;
+          });
+          if (log.duration) {
+            durationCounts[log.duration] = (durationCounts[log.duration] || 0) + 1;
+          }
+          if (log.relief && (log.reliefRating === 'Very helpful' || log.reliefRating === 'Somewhat helpful')) {
+            helpfulCounts[log.relief] = (helpfulCounts[log.relief] || 0) + 1;
+          }
+
+          var d = new Date(log.timestamp);
+          if (!isNaN(d.getTime())) {
+            var hr = d.getHours();
+            if (hr >= 5 && hr <= 11) bucketCounts.Morning++;
+            else if (hr >= 12 && hr <= 16) bucketCounts.Afternoon++;
+            else if (hr >= 17 && hr <= 21) bucketCounts.Evening++;
+            else bucketCounts.Night++;
+          }
+
+          if (log.environment && (log.environment.tempF != null || log.environment.humidity != null || log.environment.usAqi != null || log.environment.dust != null || log.environment.uvIndex != null)) {
+            envEntries.push({
+              severity: sev,
+              tempF: log.environment.tempF,
+              humidity: log.environment.humidity,
+              usAqi: log.environment.usAqi,
+              dust: log.environment.dust,
+              uvIndex: log.environment.uvIndex
+            });
+          }
+        });
+
+        var insights = [];
+
+        var topAreas = Object.keys(areaCounts).sort(function (a, b) { return areaCounts[b] - areaCounts[a]; });
+        if (topAreas.length > 0) {
+          var topA = topAreas[0];
+          var pctA = Math.round((areaCounts[topA] / logs.length) * 100);
+          insights.push({
+            label: 'Most Frequent Area',
+            value: topA + ' (' + areaCounts[topA] + ' of ' + logs.length + ' logs)',
+            detail: 'Appears in ' + pctA + '% of your recorded entries.'
+          });
+        }
+
+        var triggerList = Object.keys(triggerCounts).map(function (t) {
+          return {
+            name: t,
+            count: triggerCounts[t],
+            avgSev: triggerSevSums[t] / triggerCounts[t]
+          };
+        }).sort(function (a, b) { return b.count - a.count || b.avgSev - a.avgSev; });
+
+        if (triggerList.length > 0) {
+          var topT = triggerList[0];
+          var pctT = Math.round((topT.count / logs.length) * 100);
+          insights.push({
+            label: 'Top Logged Trigger',
+            value: topT.name + ' (' + topT.count + ' logs · avg SEV. ' + topT.avgSev.toFixed(1) + ')',
+            detail: 'Tagged on ' + pctT + '% of your entries.'
+          });
+
+          var highestSevTrig = triggerList.slice().sort(function (a, b) { return b.avgSev - a.avgSev; })[0];
+          if (highestSevTrig && (highestSevTrig.name !== topT.name || triggerList.length > 1)) {
+            insights.push({
+              label: 'Highest Severity by Trigger',
+              value: highestSevTrig.name + ' (avg SEV. ' + highestSevTrig.avgSev.toFixed(1) + ')',
+              detail: 'Based on ' + highestSevTrig.count + (highestSevTrig.count === 1 ? ' entry' : ' entries') + ' with this tag.'
+            });
+          }
+        } else {
+          insights.push({
+            label: 'Triggers Logged',
+            value: 'No trigger tags yet',
+            detail: 'Adding trigger tags when you log helps surface patterns over time.'
+          });
+        }
+
+        var durKeys = Object.keys(durationCounts).sort(function (a, b) { return durationCounts[b] - durationCounts[a]; });
+        if (durKeys.length > 0) {
+          insights.push({
+            label: 'Most Logged Duration',
+            value: durKeys[0] + ' (' + durationCounts[durKeys[0]] + (durationCounts[durKeys[0]] === 1 ? ' log)' : ' logs)'),
+            detail: 'Across entries where duration was recorded.'
+          });
+        }
+
+        var reliefKeys = Object.keys(helpfulCounts).sort(function (a, b) { return helpfulCounts[b] - helpfulCounts[a]; });
+        if (reliefKeys.length > 0) {
+          insights.push({
+            label: 'Most Rated Helpful Note',
+            value: reliefKeys[0] + ' (' + helpfulCounts[reliefKeys[0]] + (helpfulCounts[reliefKeys[0]] === 1 ? ' log)' : ' logs)'),
+            detail: 'Logged as somewhat or very helpful in your personal notes.'
+          });
+        }
+
+        var peakBucket = Object.keys(bucketCounts).sort(function (a, b) { return bucketCounts[b] - bucketCounts[a]; })[0];
+        if (bucketCounts[peakBucket] > 0) {
+          insights.push({
+            label: 'Peak Time of Day',
+            value: peakBucket + ' (' + bucketCounts[peakBucket] + ' of ' + logs.length + ' logs)',
+            detail: 'Morning: ' + bucketCounts.Morning + ' · Afternoon: ' + bucketCounts.Afternoon + ' · Evening: ' + bucketCounts.Evening + ' · Night: ' + bucketCounts.Night,
+            isTimeOfDay: true
+          });
+        }
+
+        if (envEntries.length >= 2) {
+          var tempEntries = envEntries.filter(function (e) { return e.tempF != null; });
+          var humEntries = envEntries.filter(function (e) { return e.humidity != null; });
+          var aqiEntries = envEntries.filter(function (e) { return e.usAqi != null; });
+          var dustEntries = envEntries.filter(function (e) { return e.dust != null; });
+          var envParts = [];
+          if (tempEntries.length >= 2) {
+            var avgTemp = tempEntries.reduce(function (s, e) { return s + e.tempF; }, 0) / tempEntries.length;
+            envParts.push('avg temp ' + Math.round(avgTemp) + '°F');
+          }
+          if (humEntries.length >= 2) {
+            var avgHum = humEntries.reduce(function (s, e) { return s + e.humidity; }, 0) / humEntries.length;
+            envParts.push('avg humidity ' + Math.round(avgHum) + '%');
+          }
+          if (aqiEntries.length >= 2) {
+            var avgAqi = aqiEntries.reduce(function (s, e) { return s + e.usAqi; }, 0) / aqiEntries.length;
+            envParts.push('avg US AQI ' + Math.round(avgAqi));
+          }
+          if (dustEntries.length >= 2) {
+            var avgDust = dustEntries.reduce(function (s, e) { return s + e.dust; }, 0) / dustEntries.length;
+            envParts.push('avg dust ' + avgDust.toFixed(1) + ' µg/m³');
+          }
+          var detailBits = ['Calculated from ' + envEntries.length + ' entries with attached Open-Meteo data.'];
+          var highSevTemp = tempEntries.filter(function (e) { return e.severity >= 6; });
+          var lowSevTemp = tempEntries.filter(function (e) { return e.severity < 6; });
+          if (highSevTemp.length >= 1 && lowSevTemp.length >= 1) {
+            var avgH = highSevTemp.reduce(function (s, e) { return s + e.tempF; }, 0) / highSevTemp.length;
+            var avgL = lowSevTemp.reduce(function (s, e) { return s + e.tempF; }, 0) / lowSevTemp.length;
+            detailBits = ['Higher severity (6+): avg ' + Math.round(avgH) + '°F vs. lower (1–5): avg ' + Math.round(avgL) + '°F.'];
+          }
+          var highSevAqi = aqiEntries.filter(function (e) { return e.severity >= 6; });
+          var lowSevAqi = aqiEntries.filter(function (e) { return e.severity < 6; });
+          if (highSevAqi.length >= 1 && lowSevAqi.length >= 1) {
+            var avgAqiH = highSevAqi.reduce(function (s, e) { return s + e.usAqi; }, 0) / highSevAqi.length;
+            var avgAqiL = lowSevAqi.reduce(function (s, e) { return s + e.usAqi; }, 0) / lowSevAqi.length;
+            detailBits.push('US AQI: ' + Math.round(avgAqiH) + ' (6+) vs. ' + Math.round(avgAqiL) + ' (1–5).');
+          }
+          if (envParts.length > 0) {
+            insights.push({
+              label: 'Environment Correlation',
+              value: envParts.join(' · '),
+              detail: detailBits.join(' ')
+            });
+          }
+        }
+
+        return {
+          unlocked: true,
+          count: logs.length,
+          message: 'Descriptive summary across ' + logs.length + ' saved entries (not a medical diagnosis).',
+          insights: insights,
+          timeBuckets: bucketCounts
+        };
+      }
+
+      function renderAnalysisCard() {
+        var sub = document.getElementById('analysisSubtitle');
+        var btn = document.getElementById('runAnalysisBtn');
+        var out = document.getElementById('analysisResults');
+        if (!sub || !btn || !out) return;
+
+        var result = computePatternAnalysis(state.logs);
+        if (!result.unlocked) {
+          sub.textContent = 'Log 3 entries to unlock analysis.';
+          btn.disabled = true;
+          btn.textContent = 'Run Analysis';
+          var remaining = 3 - result.count;
+          out.innerHTML = '<div class="empty-state">You have <strong>' + result.count + '</strong> ' +
+            (result.count === 1 ? 'entry' : 'entries') + ' logged. Add ' + remaining + ' more to unlock local pattern insights.</div>';
+          state.analysisExpanded = false;
+          return;
+        }
+
+        sub.textContent = result.message;
+        btn.disabled = false;
+        btn.textContent = state.analysisExpanded ? 'Refresh Analysis' : 'Run Analysis';
+
+        if (!state.analysisExpanded) {
+          out.innerHTML = '<div class="alert-box alert-info"><span>Analysis unlocked! Tap <strong>Run Analysis</strong> to compute your local pattern summary.</span></div>';
+          return;
+        }
+
+        var buckets = result.timeBuckets;
+        var maxBucket = Math.max(1, buckets.Morning, buckets.Afternoon, buckets.Evening, buckets.Night);
+        var todHtml = '<div class="tod-bars">' +
+          ['Morning', 'Afternoon', 'Evening', 'Night'].map(function (b) {
+            var count = buckets[b] || 0;
+            var pct = Math.round((count / maxBucket) * 100);
+            var shortLabel = b === 'Afternoon' ? 'Aftn.' : (b === 'Morning' ? 'Morn.' : (b === 'Evening' ? 'Eve.' : 'Night'));
+            return '<div class="tod-col">' +
+              '<div class="tod-count">' + count + '</div>' +
+              '<div class="tod-track"><div class="tod-fill" style="height:' + (count === 0 ? 0 : Math.max(12, pct)) + '%;"></div></div>' +
+              '<div class="tod-label">' + shortLabel + '</div>' +
+              '</div>';
+          }).join('') +
+          '</div>';
+
+        out.innerHTML = '<div class="insight-list">' +
+          result.insights.map(function (ins) {
+            return '<div class="insight-item">' +
+              '<div class="insight-label">' + escapeHtml(ins.label) + '</div>' +
+              '<div class="insight-value">' + escapeHtml(ins.value) + '</div>' +
+              (ins.isTimeOfDay ? todHtml : '<div class="insight-detail">' + escapeHtml(ins.detail) + '</div>') +
+              '</div>';
+          }).join('') +
+          '</div>';
+      }
+
+      /* History KPIs, Filters & Log List */
+      function renderFilterOptions() {
+        var select = document.getElementById('filterArea');
+        if (!select) return;
+        var currentVal = select.value;
+        var areaSet = {};
+        state.areas.forEach(function (a) { areaSet[a] = true; });
+        state.logs.forEach(function (l) {
+          (l.areas || []).forEach(function (a) { areaSet[a] = true; });
+        });
+        var allAreas = Object.keys(areaSet).sort();
+        select.innerHTML = '<option value="">All areas</option>' +
+          allAreas.map(function (a) {
+            return '<option value="' + escapeHtml(a) + '"' + (a === currentVal ? ' selected' : '') + '>' + escapeHtml(a) + '</option>';
+          }).join('');
+      }
+
+      function getFilteredLogs() {
+        var q = state.filters.search.trim().toLowerCase();
+        var area = state.filters.area;
+        var sevBucket = state.filters.severity;
+
+        return state.logs.filter(function (log) {
+          if (area && (!log.areas || log.areas.indexOf(area) === -1)) return false;
+          if (sevBucket) {
+            var meta = getSeverityMeta(log.severity);
+            if (meta.level !== sevBucket) return false;
+          }
+          if (q) {
+            var hay = [
+              (log.areas || []).join(' '),
+              (log.triggers || []).join(' '),
+              log.duration || '',
+              log.relief || '',
+              log.reliefRating || '',
+              log.notes || '',
+              log.environment && log.environment.condition ? log.environment.condition : ''
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderKPIs() {
+        var totalEl = document.getElementById('kpiTotal');
+        var avgEl = document.getElementById('kpiAvgSev');
+        var topEl = document.getElementById('kpiTopArea');
+        var sinceEl = document.getElementById('kpiSinceLast');
+
+        if (totalEl) totalEl.textContent = String(state.logs.length);
+        if (sinceEl) sinceEl.textContent = formatDaysSince(getDaysSinceLast(state.logs));
+
+        if (state.logs.length === 0) {
+          if (avgEl) avgEl.textContent = '—';
+          if (topEl) topEl.textContent = '—';
+          return;
+        }
+        var sum = state.logs.reduce(function (acc, l) { return acc + (Number(l.severity) || 0); }, 0);
+        if (avgEl) avgEl.textContent = (sum / state.logs.length).toFixed(1);
+
+        var counts = {};
+        state.logs.forEach(function (l) {
+          (l.areas || []).forEach(function (a) { counts[a] = (counts[a] || 0) + 1; });
+        });
+        var top = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+        if (topEl) topEl.textContent = top || '—';
+      }
+
+      function renderLogList() {
+        var container = document.getElementById('logListContainer');
+        var countLabel = document.getElementById('logCountLabel');
+        var clearBtn = document.getElementById('clearFiltersBtn');
+        if (!container) return;
+
+        var hasFilter = Boolean(state.filters.search || state.filters.area || state.filters.severity);
+        if (clearBtn) clearBtn.classList.toggle('hidden', !hasFilter);
+
+        var filtered = getFilteredLogs();
+        if (countLabel) {
+          countLabel.textContent = filtered.length + ' shown';
+        }
+
+        if (state.logs.length === 0) {
+          container.innerHTML = '<div class="empty-state">No entries saved yet. Switch to <strong>Log Entry</strong> to add your first log.</div>';
+          return;
+        }
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="empty-state">No logs match your current search or filter.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        filtered.forEach(function (log) {
+          var card = document.createElement('article');
+          card.className = 'log-card';
+          card.setAttribute('data-log-id', log.id);
+
+          var meta = getSeverityMeta(log.severity);
+
+          var top = document.createElement('div');
+          top.className = 'log-card-top';
+
+          var left = document.createElement('div');
+          left.className = 'log-card-meta';
+          var dateEl = document.createElement('div');
+          dateEl.className = 'log-date';
+          dateEl.textContent = formatDisplayDate(log.timestamp);
+          left.appendChild(dateEl);
+
+          if (log.duration) {
+            var durEl = document.createElement('div');
+            durEl.className = 'log-duration-sub';
+            durEl.textContent = 'Duration: ' + log.duration;
+            left.appendChild(durEl);
+          }
+
+          var right = document.createElement('div');
+          right.className = 'log-card-right';
+
+          var sevBadge = document.createElement('span');
+          sevBadge.className = 'sev-pill';
+          sevBadge.style.color = meta.color;
+          sevBadge.style.backgroundColor = meta.bg;
+          sevBadge.textContent = 'SEV. ' + log.severity;
+          right.appendChild(sevBadge);
+
+          var actions = document.createElement('div');
+          actions.className = 'log-action-slot';
+
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'log-action-btn edit';
+          editBtn.setAttribute('aria-label', 'Edit entry from ' + formatDisplayDate(log.timestamp));
+          editBtn.title = 'Edit';
+          editBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+          editBtn.addEventListener('click', function () {
+            startEditEntry(log.id);
+          });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'log-action-btn delete';
+          delBtn.setAttribute('aria-label', 'Delete entry from ' + formatDisplayDate(log.timestamp));
+          delBtn.title = 'Delete';
+          delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+          delBtn.addEventListener('click', function () {
+            state.pendingDeleteId = log.id;
+            renderLogList();
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          right.appendChild(actions);
+
+          top.appendChild(left);
+          top.appendChild(right);
+          card.appendChild(top);
+
+          if (state.pendingDeleteId === log.id) {
+            var confirmBar = document.createElement('div');
+            confirmBar.className = 'delete-confirm-bar';
+            var qText = document.createElement('span');
+            qText.textContent = 'Delete this entry?';
+            var cActions = document.createElement('div');
+            cActions.className = 'delete-confirm-actions';
+
+            var yesBtn = document.createElement('button');
+            yesBtn.type = 'button';
+            yesBtn.className = 'btn btn-danger btn-sm';
+            yesBtn.textContent = 'Confirm';
+            yesBtn.addEventListener('click', function () {
+              deleteEntry(log.id);
+            });
+
+            var noBtn = document.createElement('button');
+            noBtn.type = 'button';
+            noBtn.className = 'btn btn-secondary btn-sm';
+            noBtn.textContent = 'Cancel';
+            noBtn.addEventListener('click', function () {
+              state.pendingDeleteId = null;
+              renderLogList();
+            });
+
+            cActions.appendChild(yesBtn);
+            cActions.appendChild(noBtn);
+            confirmBar.appendChild(qText);
+            confirmBar.appendChild(cActions);
+            card.appendChild(confirmBar);
+          }
+
+          var pills = document.createElement('div');
+          pills.className = 'pill-row';
+          (log.areas || []).forEach(function (a) {
+            var sp = document.createElement('span');
+            sp.className = 'pill pill-area';
+            sp.textContent = a;
+            pills.appendChild(sp);
+          });
+          (log.triggers || []).forEach(function (t) {
+            var sp = document.createElement('span');
+            sp.className = 'pill pill-trigger';
+            sp.textContent = t;
+            pills.appendChild(sp);
+          });
+          if (log.relief) {
+            var spRel = document.createElement('span');
+            spRel.className = 'pill pill-relief';
+            spRel.textContent = log.relief + (log.reliefRating ? ' (' + log.reliefRating + ')' : '');
+            pills.appendChild(spRel);
+          }
+          if (log.environment) {
+            var envText = formatEnvSummaryText(log.environment);
+            if (envText) {
+              var spEnv = document.createElement('span');
+              spEnv.className = 'pill pill-env';
+              spEnv.textContent = envText;
+              pills.appendChild(spEnv);
+            }
+          }
+          card.appendChild(pills);
+
+          if (log.notes) {
+            var p = document.createElement('p');
+            p.className = 'log-notes';
+            p.textContent = log.notes;
+            card.appendChild(p);
+          }
+
+          container.appendChild(card);
+        });
+      }
+
+      function renderHistoryTab() {
+        renderKPIs();
+        renderSeverityChart();
+        renderAreasChart();
+        renderAnalysisCard();
+        renderFilterOptions();
+        renderLogList();
+      }
+
+      /* Print Summary */
+      function openPrintSummary() {
+        var box = document.getElementById('printReport');
+        if (!box) return;
+        var total = state.logs.length;
+        var avg = total > 0
+          ? (state.logs.reduce(function (s, l) { return s + (Number(l.severity) || 0); }, 0) / total).toFixed(1)
+          : '—';
+        var analysis = computePatternAnalysis(state.logs);
+        var insightsHtml = '';
+        if (analysis.unlocked && analysis.insights.length > 0) {
+          insightsHtml = '<div style="margin-bottom:14px;"><strong>Pattern Summary:</strong><ul style="margin:4px 0 0; padding-left:18px;">' +
+            analysis.insights.map(function (i) {
+              return '<li><strong>' + escapeHtml(i.label) + ':</strong> ' + escapeHtml(i.value) + '</li>';
+            }).join('') + '</ul></div>';
+        }
+
+        var rowsHtml = state.logs.length === 0
+          ? '<tr><td colspan="6">No entries logged yet.</td></tr>'
+          : state.logs.map(function (l) {
+            var env = l.environment ? formatEnvSummaryText(l.environment) : '';
+            var relief = l.relief ? (l.relief + (l.reliefRating ? ' (' + l.reliefRating + ')' : '')) : '';
+            return '<tr>' +
+              '<td>' + escapeHtml(formatDisplayDate(l.timestamp)) + '</td>' +
+              '<td><strong>' + escapeHtml(l.severity) + '/10</strong>' + (l.duration ? '<br/>' + escapeHtml(l.duration) : '') + '</td>' +
+              '<td>' + escapeHtml((l.areas || []).join(', ')) + '</td>' +
+              '<td>' + escapeHtml((l.triggers || []).join(', ') || '—') + '</td>' +
+              '<td>' + escapeHtml(relief || '—') + '</td>' +
+              '<td>' + escapeHtml([l.notes || '', env].filter(Boolean).join(' | ') || '—') + '</td>' +
+              '</tr>';
+          }).join('');
+
+        box.innerHTML =
+          '<h1>I Am Itchy — Personal Log Summary</h1>' +
+          '<div class="print-meta">Generated ' + escapeHtml(new Date().toLocaleString()) + ' · Personal tracking notes (not a medical diagnosis)</div>' +
+          '<div class="print-kpis">' +
+            '<div><strong>Total Entries:</strong> ' + total + '</div>' +
+            '<div><strong>Average Severity:</strong> ' + avg + (total > 0 ? '/10' : '') + '</div>' +
+            '<div><strong>Since Last Entry:</strong> ' + escapeHtml(formatDaysSince(getDaysSinceLast(state.logs))) + '</div>' +
+          '</div>' +
+          insightsHtml +
+          '<table class="print-table">' +
+            '<thead><tr><th>Date &amp; Time</th><th>Severity / Duration</th><th>Areas</th><th>Triggers</th><th>What Helped</th><th>Notes / Weather</th></tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>';
+
+        try {
+          window.print();
+        } catch (err) {
+          showToast('Printing unavailable in this preview');
+        }
+      }
+
+      /* Export & Flexible Import */
+      function csvEscape(val) {
+        var s = String(val == null ? '' : val);
+        if (/[",\n\r]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function buildCsvString(logs) {
+        var header = ['Date/Time', 'Severity', 'Duration', 'Affected Areas', 'Triggers', 'What Helped', 'Helpful Rating', 'Temp (F)', 'Temp (C)', 'Humidity (%)', 'Pressure (hPa)', 'UV Index', 'US AQI', 'Dust (µg/m³)', 'PM2.5 (µg/m³)', 'PM10 (µg/m³)', 'Condition', 'Notes'];
+        var rows = [header.map(csvEscape).join(',')];
+        logs.forEach(function (log) {
+          var env = log.environment || {};
+          var row = [
+            log.timestamp || '',
+            log.severity != null ? log.severity : '',
+            log.duration || '',
+            (log.areas || []).join('; '),
+            (log.triggers || []).join('; '),
+            log.relief || '',
+            log.reliefRating || '',
+            env.tempF != null ? env.tempF : '',
+            env.tempC != null ? env.tempC : '',
+            env.humidity != null ? env.humidity : '',
+            env.pressureHpa != null ? env.pressureHpa : '',
+            env.uvIndex != null ? env.uvIndex : '',
+            env.usAqi != null ? env.usAqi : '',
+            env.dust != null ? env.dust : '',
+            env.pm25 != null ? env.pm25 : '',
+            env.pm10 != null ? env.pm10 : '',
+            env.condition || '',
+            log.notes || ''
+          ];
+          rows.push(row.map(csvEscape).join(','));
+        });
+        return '\uFEFF' + rows.join('\r\n');
+      }
+
+      function buildBackupJson(logs, areas) {
+        return JSON.stringify({
+          app: 'I Am Itchy',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          areas: areas,
+          logs: logs
+        }, null, 2);
+      }
+
+      function triggerDownload(content, filename, mimeType) {
+        try {
+          var blob = new Blob([content], { type: mimeType });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          return true;
+        } catch (err) {
+          showToast('Download unavailable in this preview');
+          return false;
+        }
+      }
+
+      function normalizeStringArray(val) {
+        if (Array.isArray(val)) {
+          return val.map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+        }
+        if (typeof val === 'string' && val.trim()) {
+          return val.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+        }
+        return [];
+      }
+
+      function normalizeImportedLog(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        var ts = raw.timestamp || raw.date || raw.dateTime || raw.datetime || raw.createdAt || raw.time;
+        var d = ts ? new Date(ts) : new Date();
+        var iso = !isNaN(d.getTime()) ? getLocalDateTimeValue(d) : getLocalDateTimeValue(new Date());
+
+        var sevRaw = raw.severity != null ? raw.severity : (raw.intensity != null ? raw.intensity : (raw.level != null ? raw.level : raw.score));
+        var sev = Number(sevRaw);
+        if (!isFinite(sev) || sev < 1) sev = 5;
+        if (sev > 10) sev = 10;
+        sev = Math.round(sev);
+
+        var areas = normalizeStringArray(raw.areas || raw.affectedAreas || raw.bodyParts || raw.locations || raw.area);
+        if (areas.length === 0) areas = ['Unspecified'];
+
+        var triggers = normalizeStringArray(raw.triggers || raw.trigger || raw.tags);
+        var duration = typeof raw.duration === 'string' ? raw.duration : '';
+        var relief = typeof raw.relief === 'string' ? raw.relief : (typeof raw.whatHelped === 'string' ? raw.whatHelped : '');
+        var reliefRating = typeof raw.reliefRating === 'string' ? raw.reliefRating : '';
+        var notes = typeof raw.notes === 'string' ? raw.notes : (typeof raw.note === 'string' ? raw.note : (typeof raw.comments === 'string' ? raw.comments : ''));
+
+        var envRaw = raw.environment || raw.weather || null;
+        var environment = null;
+        if (envRaw && typeof envRaw === 'object') {
+          var tF = envRaw.tempF != null ? Number(envRaw.tempF) : (envRaw.temperatureF != null ? Number(envRaw.temperatureF) : null);
+          var tC = envRaw.tempC != null ? Number(envRaw.tempC) : (envRaw.temperatureC != null ? Number(envRaw.temperatureC) : (envRaw.temperature != null ? Number(envRaw.temperature) : null));
+          if (tF == null && tC != null && isFinite(tC)) tF = Number((((tC * 9) / 5) + 32).toFixed(1));
+          if (tC == null && tF != null && isFinite(tF)) tC = Number((((tF - 32) * 5) / 9).toFixed(1));
+          environment = {
+            tempF: isFinite(tF) ? tF : null,
+            tempC: isFinite(tC) ? tC : null,
+            humidity: toNumOrNull(envRaw.humidity),
+            pressureHpa: toNumOrNull(envRaw.pressureHpa != null ? envRaw.pressureHpa : envRaw.pressure),
+            windKmh: toNumOrNull(envRaw.windKmh),
+            uvIndex: toNumOrNull(envRaw.uvIndex != null ? envRaw.uvIndex : envRaw.uv_index),
+            usAqi: toNumOrNull(envRaw.usAqi != null ? envRaw.usAqi : (envRaw.us_aqi != null ? envRaw.us_aqi : envRaw.aqi)),
+            dust: toNumOrNull(envRaw.dust),
+            pm25: toNumOrNull(envRaw.pm25 != null ? envRaw.pm25 : envRaw.pm2_5),
+            pm10: toNumOrNull(envRaw.pm10),
+            condition: typeof envRaw.condition === 'string' ? envRaw.condition : (typeof envRaw.summary === 'string' ? envRaw.summary : ''),
+            fetchedAt: envRaw.fetchedAt || new Date().toISOString()
+          };
+        }
+
+        return {
+          id: raw.id ? String(raw.id) : generateId(),
+          timestamp: iso,
+          severity: sev,
+          areas: areas,
+          triggers: triggers,
+          duration: duration,
+          relief: relief,
+          reliefRating: reliefRating,
+          notes: notes,
+          environment: environment
+        };
+      }
+
+      function parseImportedBackup(rawTextOrObj) {
+        var parsed = rawTextOrObj;
+        if (typeof rawTextOrObj === 'string') {
+          parsed = JSON.parse(rawTextOrObj);
+        }
+        var rawLogs = [];
+        var rawAreas = [];
+
+        if (Array.isArray(parsed)) {
+          rawLogs = parsed;
+        } else if (parsed && typeof parsed === 'object') {
+          rawLogs = parsed.logs || parsed.entries || parsed.records || parsed.items || parsed.hives || parsed.data || [];
+          if (Array.isArray(parsed.areas)) rawAreas = normalizeStringArray(parsed.areas);
+          if (Array.isArray(parsed.customAreas)) rawAreas = rawAreas.concat(normalizeStringArray(parsed.customAreas));
+        }
+
+        if (!Array.isArray(rawLogs)) {
+          throw new Error('Could not find a valid list of log entries in this JSON file.');
+        }
+
+        var normalizedLogs = rawLogs.map(normalizeImportedLog).filter(Boolean);
+        return {
+          logs: sortLogsDesc(normalizedLogs),
+          areas: rawAreas
+        };
+      }
+
+      function renderImportPreview(previewObj) {
+        var box = document.getElementById('importFeedback');
+        if (!box) return;
+        box.classList.remove('hidden');
+
+        var existingIds = {};
+        state.logs.forEach(function (l) { existingIds[l.id] = true; });
+        var dupCount = previewObj.logs.filter(function (l) { return existingIds[l.id]; }).length;
+
+        box.innerHTML =
+          '<div class="alert-box alert-info" style="flex-direction:column; align-items:stretch;">' +
+            '<div><strong>Ready to import ' + previewObj.logs.length + ' ' + (previewObj.logs.length === 1 ? 'entry' : 'entries') + '</strong>' +
+            (dupCount > 0 ? ' (' + dupCount + ' matching existing IDs will be skipped when merging)' : '') +
+            (previewObj.areas.length > 0 ? ' · ' + previewObj.areas.length + ' saved area labels found.' : '.') +
+            '</div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">' +
+              '<button type="button" id="importMergeBtn" class="btn btn-primary btn-sm" style="width:auto;">Merge Entries</button>' +
+              '<button type="button" id="importReplaceBtn" class="btn btn-secondary btn-sm">Replace Existing</button>' +
+              '<button type="button" id="importCancelBtn" class="btn btn-ghost btn-sm">Cancel</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('importMergeBtn').addEventListener('click', function () {
+          applyImport('merge');
+        });
+        document.getElementById('importReplaceBtn').addEventListener('click', function () {
+          applyImport('replace');
+        });
+        document.getElementById('importCancelBtn').addEventListener('click', function () {
+          state.pendingImport = null;
+          box.classList.add('hidden');
+          box.innerHTML = '';
+        });
+      }
+
+      function applyImport(mode) {
+        if (!state.pendingImport) return;
+        var box = document.getElementById('importFeedback');
+        var imported = state.pendingImport;
+
+        if (mode === 'replace') {
+          state.logs = sortLogsDesc(imported.logs.slice());
+          if (imported.areas.length > 0) {
+            state.areas = imported.areas.slice();
+          }
+        } else {
+          var existingIds = {};
+          state.logs.forEach(function (l) { existingIds[l.id] = true; });
+          imported.logs.forEach(function (l) {
+            if (!existingIds[l.id]) {
+              state.logs.push(l);
+            }
+          });
+          state.logs = sortLogsDesc(state.logs);
+          imported.areas.forEach(function (a) {
+            if (state.areas.indexOf(a) === -1) state.areas.push(a);
+          });
+        }
+
+        storageSet(STORAGE_KEYS.logs, state.logs);
+        storageSet(STORAGE_KEYS.areas, state.areas);
+        state.pendingImport = null;
+        if (box) {
+          box.innerHTML = '<div class="alert-box alert-ok"><span>Import complete! You now have <strong>' + state.logs.length + '</strong> saved entries.</span></div>';
+        }
+        renderAreaChips();
+        renderFilterOptions();
+        renderHeaderStreakAndRepeat();
+        if (state.activeTab === 'history') renderHistoryTab();
+        showToast('Logs imported');
+      }
+
+      function copyShareSummary() {
+        var total = state.logs.length;
+        var text = 'I Am Itchy — Personal Log Summary\n';
+        if (total === 0) {
+          text += 'No entries logged yet.';
+        } else {
+          var avg = state.logs.reduce(function (s, l) { return s + (Number(l.severity) || 0); }, 0) / total;
+          var recent = state.logs.slice(0, 5);
+          text += 'Total entries: ' + total + ' | Average severity: ' + avg.toFixed(1) + '/10\n\nRecent entries:\n';
+          recent.forEach(function (l) {
+            text += '- ' + formatDisplayDate(l.timestamp) + ' | SEV. ' + l.severity +
+              (l.duration ? ' (' + l.duration + ')' : '') +
+              ' | Areas: ' + (l.areas || []).join(', ') +
+              (l.triggers && l.triggers.length ? ' | Triggers: ' + l.triggers.join(', ') : '') +
+              (l.relief ? ' | Helped: ' + l.relief : '') + '\n';
+          });
+        }
+
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Summary copied to clipboard');
+          } catch (err) {
+            showToast('Could not copy automatically');
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Summary copied to clipboard');
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      function clearDeviceData() {
+        state.logs = [];
+        state.areas = DEFAULT_AREAS.slice();
+        state.pendingDeleteId = null;
+        state.analysisExpanded = false;
+        storageSet(STORAGE_KEYS.logs, state.logs);
+        storageSet(STORAGE_KEYS.areas, state.areas);
+        document.getElementById('clearDeviceConfirm').classList.add('hidden');
+        resetLogForm();
+        renderHistoryTab();
+        showToast('Device data cleared');
+      }
+
+      /* Initialization */
+      function init() {
+        var savedTheme = storageGetString(STORAGE_KEYS.theme, 'light');
+        applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+        var savedAreas = storageGet(STORAGE_KEYS.areas, null);
+        if (Array.isArray(savedAreas) && savedAreas.length > 0) {
+          state.areas = savedAreas;
+        }
+
+        var savedLogs = storageGet(STORAGE_KEYS.logs, []);
+        if (Array.isArray(savedLogs)) {
+          state.logs = sortLogsDesc(savedLogs);
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+        var navBtns = document.querySelectorAll('.nav-btn[data-tab]');
+        navBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        document.getElementById('sameAsLastBtn').addEventListener('click', applySameAsLast);
+        document.getElementById('severitySlider').addEventListener('input', updateSeverityBadge);
+        document.getElementById('editAreasBtn').addEventListener('click', function () {
+          state.editAreasMode = !state.editAreasMode;
+          renderAreaChips();
+        });
+        document.getElementById('addAreaBtn').addEventListener('click', addCustomArea);
+        document.getElementById('newAreaInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addCustomArea();
+          }
+        });
+
+        document.getElementById('triggerInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            var val = e.target.value;
+            if (addTrigger(val)) {
+              e.target.value = '';
+            }
+          }
+        });
+        document.getElementById('addTriggerBtn').addEventListener('click', function () {
+          var input = document.getElementById('triggerInput');
+          if (addTrigger(input.value)) {
+            input.value = '';
+            input.focus();
+          }
+        });
+
+        document.getElementById('fetchEnvBtn').addEventListener('click', fetchEnvironment);
+        document.getElementById('clearEnvBtn').addEventListener('click', function () {
+          state.currentEnvironment = null;
+          renderEnvironmentSnapshot();
+        });
+
+        document.getElementById('cancelEditBtn').addEventListener('click', function () {
+          resetLogForm();
+          showToast('Edit canceled');
+        });
+
+        document.getElementById('logForm').addEventListener('submit', handleLogFormSubmit);
+
+        document.getElementById('runAnalysisBtn').addEventListener('click', function () {
+          if (state.logs.length < 3) return;
+          state.analysisExpanded = true;
+          renderAnalysisCard();
+        });
+
+        document.getElementById('printFromHistoryBtn').addEventListener('click', openPrintSummary);
+        document.getElementById('printFromSyncBtn').addEventListener('click', openPrintSummary);
+
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+          state.filters.search = e.target.value;
+          renderLogList();
+        });
+        document.getElementById('filterArea').addEventListener('change', function (e) {
+          state.filters.area = e.target.value;
+          renderLogList();
+        });
+        document.getElementById('filterSeverity').addEventListener('change', function (e) {
+          state.filters.severity = e.target.value;
+          renderLogList();
+        });
+        document.getElementById('clearFiltersBtn').addEventListener('click', function () {
+          state.filters.search = '';
+          state.filters.area = '';
+          state.filters.severity = '';
+          document.getElementById('searchInput').value = '';
+          document.getElementById('filterArea').value = '';
+          document.getElementById('filterSeverity').value = '';
+          renderLogList();
+        });
+
+        document.getElementById('shareSummaryBtn').addEventListener('click', copyShareSummary);
+        document.getElementById('exportCsvBtn').addEventListener('click', function () {
+          var csv = buildCsvString(state.logs);
+          var dateTag = new Date().toISOString().slice(0, 10);
+          if (triggerDownload(csv, 'i-am-itchy-report-' + dateTag + '.csv', 'text/csv;charset=utf-8;')) {
+            showToast('CSV report exported');
+          }
+        });
+        document.getElementById('exportJsonBtn').addEventListener('click', function () {
+          var json = buildBackupJson(state.logs, state.areas);
+          var dateTag = new Date().toISOString().slice(0, 10);
+          if (triggerDownload(json, 'i-am-itchy-backup-' + dateTag + '.json', 'application/json;charset=utf-8;')) {
+            showToast('JSON backup exported');
+          }
+        });
+
+        document.getElementById('triggerImportBtn').addEventListener('click', function () {
+          document.getElementById('importFileInput').click();
+        });
+        document.getElementById('importFileInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          var box = document.getElementById('importFeedback');
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = parseImportedBackup(String(ev.target.result || ''));
+              state.pendingImport = parsed;
+              renderImportPreview(parsed);
+            } catch (err) {
+              if (box) {
+                box.classList.remove('hidden');
+                box.innerHTML = '<div class="alert-box alert-error"><span>Could not read backup file: ' + escapeHtml(err.message || 'Invalid JSON') + '</span></div>';
+              }
+            }
+          };
+          reader.onerror = function () {
+            if (box) {
+              box.classList.remove('hidden');
+              box.innerHTML = '<div class="alert-box alert-error"><span>Unable to read the selected file.</span></div>';
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('clearDeviceInitBtn').addEventListener('click', function () {
+          document.getElementById('clearDeviceConfirm').classList.remove('hidden');
+        });
+        document.getElementById('clearDeviceNoBtn').addEventListener('click', function () {
+          document.getElementById('clearDeviceConfirm').classList.add('hidden');
+        });
+        document.getElementById('clearDeviceYesBtn').addEventListener('click', clearDeviceData);
+
+        renderReliefPresets();
+        resetLogForm();
+        renderHistoryTab();
+      }
+
+      window.__IAmItchyTestAPI = {
+        getState: function () { return state; },
+        computePatternAnalysis: computePatternAnalysis,
+        buildCsvString: buildCsvString,
+        buildBackupJson: buildBackupJson,
+        parseImportedBackup: parseImportedBackup,
+        applyTheme: applyTheme,
+        toggleTheme: toggleTheme,
+        switchTab: switchTab,
+        addTrigger: addTrigger,
+        removeTrigger: removeTrigger,
+        toggleAreaSelection: toggleAreaSelection,
+        addCustomArea: addCustomArea,
+        removeCustomArea: removeCustomArea,
+        startEditEntry: startEditEntry,
+        deleteEntry: deleteEntry,
+        applySameAsLast: applySameAsLast,
+        openPrintSummary: openPrintSummary,
+        parseOpenMeteoWeather: parseOpenMeteoWeather,
+        parseOpenMeteoAirQuality: parseOpenMeteoAirQuality,
+        mergeEnvironmentResults: mergeEnvironmentResults,
+        formatEnvSummaryText: formatEnvSummaryText,
+        resetLogForm: resetLogForm
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
